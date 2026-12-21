@@ -5,16 +5,18 @@
 화면을 둘로 나눠, 생각하고 코드를 쓰고 테스트하고 고치는 과정을 끝없이 보여줍니다.
 
 ```
- THINKING  러닝 기록 분석 서비스 │ BUILD  app/models.py      ████░░░░  34%
+ THINKING  Running Log Analyzer│ BUILD  app/models.py      ████░░░░  34%
                                │
- › 기록은 쌓이는데 늘고 있는지는  │   12  @dataclass(frozen=True)
-   모르겠다. 추세를 보여주자.    │   13  class Run:
- › Python 으로 간다.█           │   14      route: str
+ › The logs keep growing, but  │   12  @dataclass(frozen=True)
+   am I getting faster?        │   13  class Run:
+ › Python it is.█              │   14      route: str
 ───────────────────────────────│   15      distance: float
  SYSTEM                        │   16      id: str = field(
  CPU   ███░░░░░░░  23.1 %      │   17          default_factory=lambda: uu█
  MEM   ██████░░░░  9.8 / 16 GB │
 ```
+
+화면에 나오는 글은 모두 영문입니다.
 
 - 왼쪽 위: 제작 의도와 판단 과정
 - 왼쪽 아래: 이 맥의 실제 CPU, 메모리, 스왑, 부하, 네트워크 (1초마다 갱신)

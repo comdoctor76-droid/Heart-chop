@@ -82,6 +82,6 @@ struct SystemReport {
 
     static func duration(_ seconds: Double) -> String {
         let s = Int(seconds)
-        return String(format: "%d일 %02d:%02d:%02d", s / 86400, s / 3600 % 24, s / 60 % 60, s % 60)
+        return String(format: "%dd %02d:%02d:%02d", s / 86400, s / 3600 % 24, s / 60 % 60, s % 60)
     }
 }

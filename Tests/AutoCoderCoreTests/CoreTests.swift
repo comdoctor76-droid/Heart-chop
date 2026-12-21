@@ -54,6 +54,26 @@ final class CoreTests: XCTestCase {
         }
     }
 
+    /// 화면에 나오는 글은 모두 영문이다.
+    func testScreenTextIsEnglish() {
+        func hasKorean(_ s: String) -> Bool { s.unicodeScalars.contains { (0x1100...0xD7A3).contains($0.value) && !(0x2000...0x2FFF).contains($0.value) } }
+        var rng: RandomNumberGenerator = Seeded(state: 3)
+        for domain in Domain.all {
+            for stack in Stack.all {
+                for step in ProjectSource.build(domain, stack, &rng) {
+                    XCTAssertFalse(hasKorean("\(step)"), "\(step)")
+                }
+            }
+        }
+        let director = Director(rng: Seeded(state: 3))
+        for _ in 0..<3000 {
+            director.advance(0.05)
+            XCTAssertFalse(hasKorean(director.activity + director.projectTitle))
+        }
+        let report = SystemReport().lines(SystemSample(uptime: 90061), columns: 50)
+        XCTAssertFalse(report.contains { hasKorean(plain($0)) })
+    }
+
     /// 고치는 줄이 실제로 앞에서 작성한 코드에 있어야 이야기가 맞는다.
     func testFixRefersToWrittenCode() {
         for stack in Stack.all {
@@ -93,7 +113,7 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(lines[2], "CORE  ▁▅█")
         XCTAssertTrue(lines[3].contains("8.0 / 16 GB"), lines[3])
         XCTAssertEqual(lines[6], "NET   ↓ 2 KB/s  ↑ 1.0 MB/s")
-        XCTAssertEqual(lines[7], "UP    1일 01:01:01")
+        XCTAssertEqual(lines[7], "UP    1d 01:01:01")
         XCTAssertTrue(lines.allSatisfy { Text.width($0) <= 50 })
         // 값을 읽지 못하면 지어내지 않고 -- 로 표시한다.
         XCTAssertTrue(report.lines(SystemSample(), columns: 50).map(plain)[0].hasSuffix("--"))

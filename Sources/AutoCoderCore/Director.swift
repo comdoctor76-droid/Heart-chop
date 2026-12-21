@@ -76,7 +76,7 @@ private struct Typist {
 final class Director {
     /// 코드 타이핑 속도(초당 글자 수). 키우면 더 빠르게 쏟아진다.
     static let codeRate = 230.0
-    static let thoughtRate = 38.0
+    static let thoughtRate = 70.0
 
     let left = Pane()
     let right = Pane()
@@ -183,7 +183,7 @@ final class Director {
         switch step {
         case .project(let title):
             projectTitle = title
-            activity = "구상 중"
+            activity = "planning"
             left.append([Span(text: "◆ " + title, style: .heading)])
             left.append([])
             wait = 0.5

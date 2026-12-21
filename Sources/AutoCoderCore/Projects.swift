@@ -2,7 +2,7 @@ import Foundation
 
 /// 만들 주제. 코드 틀의 빈칸을 채우는 데 쓴다.
 struct Domain {
-    let title: String       // 한글 제목
+    let title: String       // 화면에 표시할 제목
     let entity: String      // 타입 이름
     let name: String        // 변수 이름
     let plural: String      // 복수형
@@ -12,30 +12,30 @@ struct Domain {
     let reason: String      // 왜 만드는가
 
     static let all: [Domain] = [
-        Domain(title: "택배 추적 서비스", entity: "Parcel", name: "parcel", plural: "parcels", text: "carrier", number: "weight", limit: "30",
-               reason: "택배사마다 조회 화면이 달라서 번거롭다. 한곳에 모아 보여주자."),
-        Domain(title: "식물 물주기 알림 서비스", entity: "Plant", name: "plant", plural: "plants", text: "species", number: "moisture", limit: "100",
-               reason: "물 주는 날을 자꾸 잊는다. 흙의 수분 값을 보고 먼저 알려주면 좋겠다."),
-        Domain(title: "동네 도서 교환 서비스", entity: "Book", name: "book", plural: "books", text: "author", number: "pages", limit: "2000",
-               reason: "다 읽은 책이 책장에 쌓인다. 가까운 이웃끼리 바꿔 읽게 해보자."),
-        Domain(title: "러닝 기록 분석 서비스", entity: "Run", name: "run", plural: "runs", text: "route", number: "distance", limit: "100",
-               reason: "기록은 쌓이는데 늘고 있는지는 모르겠다. 추세를 한눈에 보여주자."),
-        Domain(title: "커피 원두 재고 서비스", entity: "Bean", name: "bean", plural: "beans", text: "origin", number: "stock", limit: "500",
-               reason: "원두가 떨어진 뒤에야 주문하게 된다. 소진 시점을 미리 계산하자."),
-        Domain(title: "회의실 예약 서비스", entity: "Room", name: "room", plural: "rooms", text: "floor", number: "seats", limit: "40",
-               reason: "예약이 겹치는 일이 잦다. 충돌을 저장 전에 막는 것이 핵심이다."),
-        Domain(title: "날씨 관측 수집 서비스", entity: "Reading", name: "reading", plural: "readings", text: "station", number: "humidity", limit: "100",
-               reason: "관측소마다 전송 주기가 다르다. 늦게 온 값도 제자리에 넣어야 한다."),
-        Domain(title: "전기차 충전소 안내 서비스", entity: "Charger", name: "charger", plural: "chargers", text: "operator", number: "power", limit: "350",
-               reason: "도착했는데 고장이면 곤란하다. 실시간 상태를 가장 먼저 보여주자."),
-        Domain(title: "음악 추천 서비스", entity: "Track", name: "track", plural: "tracks", text: "artist", number: "tempo", limit: "220",
-               reason: "비슷한 곡만 계속 나오면 지루하다. 템포를 기준으로 흐름을 만들어보자."),
-        Domain(title: "가계부 자동 분류 서비스", entity: "Expense", name: "expense", plural: "expenses", text: "merchant", number: "amount", limit: "100000",
-               reason: "항목을 손으로 고르다 보면 금방 포기한다. 상호명으로 분류를 자동화하자."),
-        Domain(title: "반려동물 건강 기록 서비스", entity: "Pet", name: "pet", plural: "pets", text: "breed", number: "weight", limit: "120",
-               reason: "체중 변화는 매일 보면 눈치채기 어렵다. 변화가 크면 알려주자."),
-        Domain(title: "우주 관측 일정 서비스", entity: "Target", name: "target", plural: "targets", text: "constellation", number: "altitude", limit: "90",
-               reason: "맑은 밤은 짧다. 고도가 높은 천체부터 순서를 짜주면 좋겠다."),
+        Domain(title: "Parcel Tracking Service", entity: "Parcel", name: "parcel", plural: "parcels", text: "carrier", number: "weight", limit: "30",
+               reason: "Every carrier has its own tracking page, which is a pain. Let's bring them all into one place."),
+        Domain(title: "Plant Watering Reminder", entity: "Plant", name: "plant", plural: "plants", text: "species", number: "moisture", limit: "100",
+               reason: "Watering days are easy to forget. It should read the soil moisture and speak up first."),
+        Domain(title: "Neighborhood Book Swap", entity: "Book", name: "book", plural: "books", text: "author", number: "pages", limit: "2000",
+               reason: "Finished books just pile up on the shelf. Let neighbors trade them with each other."),
+        Domain(title: "Running Log Analyzer", entity: "Run", name: "run", plural: "runs", text: "route", number: "distance", limit: "100",
+               reason: "The logs keep growing, but am I getting faster? Show the trend at a glance."),
+        Domain(title: "Coffee Bean Inventory", entity: "Bean", name: "bean", plural: "beans", text: "origin", number: "stock", limit: "500",
+               reason: "I only reorder after the beans run out. Predict the run-out date ahead of time."),
+        Domain(title: "Meeting Room Booking", entity: "Room", name: "room", plural: "rooms", text: "floor", number: "seats", limit: "40",
+               reason: "Double bookings happen too often. The key is to stop conflicts before they are saved."),
+        Domain(title: "Weather Station Collector", entity: "Reading", name: "reading", plural: "readings", text: "station", number: "humidity", limit: "100",
+               reason: "Each station reports on its own schedule. Late readings still have to land in the right slot."),
+        Domain(title: "EV Charger Finder", entity: "Charger", name: "charger", plural: "chargers", text: "operator", number: "power", limit: "350",
+               reason: "Arriving at a broken charger is the worst. Put live status first."),
+        Domain(title: "Music Recommender", entity: "Track", name: "track", plural: "tracks", text: "artist", number: "tempo", limit: "220",
+               reason: "Hearing similar songs over and over gets dull. Let's shape the flow around tempo."),
+        Domain(title: "Expense Auto-Sorter", entity: "Expense", name: "expense", plural: "expenses", text: "merchant", number: "amount", limit: "100000",
+               reason: "Picking categories by hand gets old fast. Sort them automatically by merchant name."),
+        Domain(title: "Pet Health Journal", entity: "Pet", name: "pet", plural: "pets", text: "breed", number: "weight", limit: "120",
+               reason: "Weight changes are hard to notice day to day. Send an alert when the shift is large."),
+        Domain(title: "Stargazing Planner", entity: "Target", name: "target", plural: "targets", text: "constellation", number: "altitude", limit: "90",
+               reason: "Clear nights are short. Plan the session starting with the highest targets."),
     ]
 
     func fill(_ template: String) -> String {
@@ -74,14 +74,14 @@ struct ProjectSource {
             .project(d.title),
             .think(d.reason),
             .think(stack.choice),
-            .think("순서는 이렇게. 데이터 모양을 먼저 정하고, 저장, 규칙, API, 테스트 순으로 쌓는다."),
+            .think("Here's the order: data shape first, then storage, rules, API, and tests."),
             .command(stack.setup),
         ]
         for package in shuffled(stack.packages, &rng) {
             let ms = Int.random(in: 12...480, using: &rng)
             steps.append(.output("  + \(package)  \(ms)ms", .dim))
         }
-        steps.append(.output("  준비 완료", .good))
+        steps.append(.output("  ready", .good))
 
         for file in stack.files {
             steps.append(.note(d.fill(file.thought)))
@@ -104,27 +104,27 @@ struct ProjectSource {
                                : .output("  ✓ \(d.name)_accepts_upper_limit  2ms", .good))
             return out
         }
-        steps.append(.think("이제 전체를 돌려보자. 경계값이 조금 걱정된다."))
+        steps.append(.think("Time to run everything. The boundary values worry me a little."))
         steps += testRun(failing: true)
         steps += [
-            .output("    \(d.number) = \(d.limit) 이 거부됨. 허용되어야 함", .bad),
-            .output("  \(checks.count)개 통과, 1개 실패", .bad),
-            .think("역시 경계값이다. \(d.limit) 까지는 허용인데 비교식이 같은 값까지 막고 있다."),
+            .output("    \(d.number) = \(d.limit) was rejected, expected it to be accepted", .bad),
+            .output("  \(checks.count) passed, 1 failed", .bad),
+            .think("The boundary, as suspected. \(d.limit) should be allowed, but the comparison blocks the equal case too."),
             .file(d.fill(stack.fixPath)),
             .diff("- " + d.fill(stack.wrong)),
             .diff("+ " + d.fill(stack.right)),
-            .think("한 글자 차이지만 실제 사용자는 여기서 막힌다. 다시 확인."),
+            .think("One character, but real users would get stuck right here. Run it again."),
         ]
         steps += testRun(failing: false)
-        steps.append(.output("  \(checks.count + 1)개 모두 통과", .good))
-        steps.append(.note("전부 통과. 배포용으로 묶고 응답 속도까지 보고 마무리하자."))
+        steps.append(.output("  all \(checks.count + 1) passed", .good))
+        steps.append(.note("All green. Package it for release, check response times, and wrap up."))
         steps.append(.command(d.fill(stack.release)))
         for i in 1...14 {
             let hash = (0..<12).map { _ in String(Int.random(in: 0...15, using: &rng), radix: 16) }.joined()
             steps.append(.output("  [\(i < 10 ? " " : "")\(i)/14] \(hash)  \(Int.random(in: 8...900, using: &rng)) KB", .dim))
         }
         steps += [
-            .output("  빌드 완료", .good),
+            .output("  build complete", .good),
             .command("bench /\(d.plural) --requests 2000"),
         ]
         for p in ["p50", "p90", "p99"] {
@@ -132,7 +132,7 @@ struct ProjectSource {
             steps.append(.output("  \(p)  \(Int.random(in: base, using: &rng)) ms", .plain))
         }
         steps += [
-            .think("\(d.title) 완성. 응답 속도도 충분하다. 잠깐 쉬고 다음 아이디어로 넘어가자."),
+            .think("\(d.title) is done, and it responds fast enough. Short break, then on to the next idea."),
             .pause(2.5),
         ]
         return steps
