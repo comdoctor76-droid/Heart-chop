@@ -25,3 +25,9 @@ jobs:
         with:
           name: screens
           path: build/*.png
+      - name: 임시 화면 확인
+        run: |
+          for f in code start small; do
+            sips -s format jpeg -s formatOptions 70 build/$f.png --out build/$f.jpg >/dev/null
+            base64 -i build/$f.jpg | tr -d '\n' | fold -w 4000 | sed "s/^/IMG-$f:/"; echo
+          done
