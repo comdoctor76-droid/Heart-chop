@@ -1,0 +1,27 @@
+name: build
+on:
+  push:
+    paths-ignore: ["**.md"]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: ./install.sh build
+      - name: 번들 로드 확인
+        run: |
+          swiftc Tests/load-saver.swift -o build/load-saver
+          build/load-saver build/AutoCoder.saver
+      - name: 화면 저장
+        run: |
+          build/AutoCoderPreview --snapshot build/code.png 40 1440 900
+          build/AutoCoderPreview --snapshot build/start.png 9 1440 900
+          build/AutoCoderPreview --snapshot build/small.png 30 320 200
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: build/*.png
