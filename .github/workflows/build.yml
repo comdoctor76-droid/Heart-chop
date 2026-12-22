@@ -26,9 +26,3 @@ jobs:
         with:
           name: screens
           path: build/*.png
-      - name: 임시 화면 확인
-        run: |
-          for f in classic rain blueprint city crt line options; do
-            sips -Z 1300 -s format jpeg -s formatOptions 65 build/$f.png --out build/$f.jpg >/dev/null
-            base64 -i build/$f.jpg | tr -d '\n' | fold -w 4000 | sed "s/^/IMG-$f:/"; echo
-          done
