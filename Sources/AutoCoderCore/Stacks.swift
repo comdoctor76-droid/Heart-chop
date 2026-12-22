@@ -12,6 +12,7 @@ struct Stack {
     let setup: String
     let packages: [String]
     let files: [SourceFile]
+    let roles: [String]
     let test: String
     let fixPath: String
     let wrong: String
@@ -222,6 +223,7 @@ struct Stack {
                            assert [{e}.{n} for {e} in outliers({es})] == [9]
                        """#),
         ],
+        roles: ["DATABASE", "MODELS", "REPOSITORY", "SERVICE", "API", "TESTS"],
         test: "pytest -q",
         fixPath: "app/models.py",
         wrong: "if self.{n} >= MAX_VALUE:",
@@ -431,6 +433,7 @@ struct Stack {
                        });
                        """#),
         ],
+        roles: ["DATABASE", "MODEL", "STORE", "SERVER", "UI", "TESTS"],
         test: "npx vitest run",
         fixPath: "src/{e}.ts",
         wrong: "if (input.{n} >= MAX_VALUE) {",
@@ -676,6 +679,7 @@ struct Stack {
                        }
                        """#),
         ],
+        roles: ["DATABASE", "MODEL", "STORE", "WORKERS", "SERVER", "TESTS"],
         test: "go test ./...",
         fixPath: "internal/{e}/{e}.go",
         wrong: "case {n} >= MaxValue:",

@@ -18,10 +18,17 @@ jobs:
           build/load-saver build/AutoCoder.saver
       - name: 화면 저장
         run: |
-          build/AutoCoderPreview --snapshot build/code.png 40 1440 900
-          build/AutoCoderPreview --snapshot build/start.png 9 1440 900
-          build/AutoCoderPreview --snapshot build/small.png 30 320 200
+          for scene in classic rain blueprint city crt line; do
+            build/AutoCoderPreview --snapshot build/$scene.png 21 2880 1800 $scene 1
+          done
+          build/AutoCoderPreview --options build/options.png city 2
       - uses: actions/upload-artifact@v4
         with:
           name: screens
           path: build/*.png
+      - name: 임시 화면 확인
+        run: |
+          for f in classic rain blueprint city crt line options; do
+            sips -Z 1300 -s format jpeg -s formatOptions 65 build/$f.png --out build/$f.jpg >/dev/null
+            base64 -i build/$f.jpg | tr -d '\n' | fold -w 4000 | sed "s/^/IMG-$f:/"; echo
+          done

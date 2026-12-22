@@ -118,4 +118,74 @@ final class CoreTests: XCTestCase {
         // 값을 읽지 못하면 지어내지 않고 -- 로 표시한다.
         XCTAssertTrue(report.lines(SystemSample(), columns: 50).map(plain)[0].hasSuffix("--"))
     }
+
+    func testSettingsSurviveBadValues() {
+        XCTAssertEqual(Settings(storedScene: nil, storedSpeed: nil), Settings(scene: .classic, speed: 1))
+        XCTAssertEqual(Settings(storedScene: "nope", storedSpeed: 99), Settings(scene: .classic, speed: 4))
+        XCTAssertEqual(Settings(storedScene: "city", storedSpeed: .nan).speed, 1)
+        for scene in SceneKind.allCases.map(Optional.some) + [nil] {
+            let saved = Settings(scene: scene, speed: 2)
+            XCTAssertEqual(Settings(storedScene: saved.storedScene, storedSpeed: saved.speed), saved)
+        }
+        let all = Settings(scene: nil)
+        XCTAssertEqual(Set((0..<6).map { all.kind(at: Double($0) * Settings.rotation + 1) }).count, SceneKind.allCases.count)
+    }
+
+    /// 모든 화면을 여러 비율과 속도로 오래 돌려도 멀쩡해야 한다.
+    func testEveryScene() {
+        var meters = Meters()
+        meters.receive(SystemSample(cores: [0.1, 0.9], memoryUsed: 8e9, memoryTotal: 16e9, netIn: 5e5, netOut: 1e4))
+        meters.settle(1)
+        for kind in SceneKind.allCases {
+            for (width, speed) in [(1200.0, 0.25), (1440, 1), (2150, 4)] {
+                let scene = kind.make(), canvas = CheckingCanvas(width: width)
+                for i in 0..<4000 {
+                    scene.advance(speed / 15)
+                    if i % 40 == 0 { scene.draw(canvas, meters, clock: Double(i) / 15) }
+                    if i == 0 { scene.draw(canvas, Meters(), clock: 0) }
+                }
+                XCTAssertGreaterThan(canvas.count, 1000, kind.rawValue)
+                XCTAssertEqual(canvas.opacity, 1)
+                XCTAssertNil(canvas.problem, "\(kind) \(width)")
+            }
+        }
+    }
+
+    func testSpeedChangesHowFastCodeRises() {
+        func rows(_ speed: Double) -> Int {
+            let d = Director(rng: Seeded(state: 5))
+            for _ in 0..<600 { d.advance(speed / 30) }
+            return d.right.rows.last?.id ?? 0
+        }
+        XCTAssertGreaterThan(rows(1), rows(0.25))
+        XCTAssertGreaterThan(rows(3), rows(1))
+    }
+}
+
+/// 그리지 않고 값만 검사하는 판.
+private final class CheckingCanvas: Canvas {
+    let width: Double
+    var opacity = 1.0
+    var count = 0
+    var problem: String?
+
+    init(width: Double) { self.width = width }
+
+    private func check(_ values: [Double], _ ink: Ink) {
+        count += 1
+        if !values.allSatisfy(\.isFinite) || !(0...1).contains(ink.alpha) { problem = "\(values) \(ink)" }
+    }
+
+    func rect(_ x: Double, _ y: Double, _ w: Double, _ h: Double, _ ink: Ink) { check([x, y, w, h], ink); if w < 0 || h < 0 { problem = "size \(w) \(h)" } }
+    func frame(_ x: Double, _ y: Double, _ w: Double, _ h: Double, _ ink: Ink, _ line: Double) { check([x, y, w, h], ink) }
+    func poly(_ points: [Point], _ ink: Ink) { check(points.flatMap { [$0.x, $0.y] }, ink) }
+    func path(_ points: [Point], _ ink: Ink, _ line: Double, dash: [Double]) { check(points.flatMap { [$0.x, $0.y] }, ink) }
+    func glyphs(_ glyphs: [Glyph], size: Double, _ ink: Ink, bold: Bool) {
+        check(glyphs.flatMap { [$0.x, $0.y] }, ink)
+        if let bad = glyphs.first(where: { (0xAC00...0xD7A3).contains($0.character.unicodeScalars.first!.value) }) { problem = "한글 \(bad)" }
+    }
+    func vertical(_ x: Double, _ y: Double, _ w: Double, _ h: Double, _ stops: [Stop]) { stops.forEach { check([x, y, w, h], $0.ink) } }
+    func radial(_ x: Double, _ y: Double, _ rx: Double, _ ry: Double, _ stops: [Stop]) { stops.forEach { check([x, y, rx, ry], $0.ink) } }
+    func clip(_ x: Double, _ y: Double, _ w: Double, _ h: Double, _ body: () -> Void) { if w < 0 || h < 0 { problem = "clip \(w) \(h)" }; body() }
+    func still(_ key: String, _ body: () -> Void) { body() }
 }

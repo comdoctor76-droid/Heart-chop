@@ -32,7 +32,7 @@ if ! xcode-select -p >/dev/null 2>&1; then
 fi
 
 swift_flags=(-O -swift-version 5 -target "$(uname -m)-apple-macos12.0" -framework AppKit -framework ScreenSaver)
-sources=(Sources/AutoCoderCore/*.swift Sources/Mac/*.swift)
+sources=(Sources/AutoCoderCore/*.swift Sources/AutoCoderCore/Scenes/*.swift Sources/Mac/*.swift)
 mkdir -p build
 
 if [[ "$mode" == preview || "$mode" == build ]]; then

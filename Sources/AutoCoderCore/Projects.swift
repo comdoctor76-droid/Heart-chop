@@ -55,10 +55,20 @@ struct ProjectSource {
     private var stacks: [Stack] = []
 
     mutating func next(using rng: inout RandomNumberGenerator) -> [Step] {
+        let (domain, stack) = pick(&rng)
+        return Self.build(domain, stack, &rng)
+    }
+
+    mutating func nextWork(using rng: inout RandomNumberGenerator) -> Work {
+        let (domain, stack) = pick(&rng)
+        return Work(domain, stack)
+    }
+
+    private mutating func pick(_ rng: inout RandomNumberGenerator) -> (Domain, Stack) {
         // 한 바퀴를 다 돌기 전에는 같은 주제가 다시 나오지 않는다.
         if domains.isEmpty { domains = Self.shuffled(Domain.all, &rng) }
         if stacks.isEmpty { stacks = Self.shuffled(Stack.all, &rng) }
-        return Self.build(domains.removeLast(), stacks.removeLast(), &rng)
+        return (domains.removeLast(), stacks.removeLast())
     }
 
     private static func shuffled<T>(_ items: [T], _ rng: inout RandomNumberGenerator) -> [T] {
