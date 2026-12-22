@@ -2,26 +2,18 @@
 
 ## AutoCoder: 스스로 코딩하는 맥 화면보호기
 
-화면을 둘로 나눠, 생각하고 코드를 쓰고 테스트하고 고치는 과정을 끝없이 보여줍니다.
+스스로 생각하고 코드를 쓰며 무언가를 만들어 가는 화면보호기입니다. 여섯 가지 화면 중에서 고를 수 있습니다.
 
-```
- THINKING  Running Log Analyzer│ BUILD  app/models.py      ████░░░░  34%
-                               │
- › The logs keep growing, but  │   12  @dataclass(frozen=True)
-   am I getting faster?        │   13  class Run:
- › Python it is.█              │   14      route: str
-───────────────────────────────│   15      distance: float
- SYSTEM                        │   16      id: str = field(
- CPU   ███░░░░░░░  23.1 %      │   17          default_factory=lambda: uu█
- MEM   ██████░░░░  9.8 / 16 GB │
-```
+| 화면 방식 | 내용 |
+|---|---|
+| 분할 작업 화면 (원안) | 왼쪽은 생각과 시스템 정보, 오른쪽은 코드 작성·테스트·수정 |
+| 솟구치는 비 | 코드 글자가 위로 솟구치고 가운데에서 진짜 코드로 풀림 |
+| 설계도 | 도면 위에 프로그램 구조가 그려지고 데이터가 흐름 |
+| 코드 도시 | 파일이 생길 때마다 건물이 올라가 도시가 됨 |
+| 앰버 CRT | 80년대 주황색 모니터와 회전하는 글자 도넛 |
+| 한 줄 | 밝은 배경에 큰 글씨로 한 줄씩, 현재 시각 표시 |
 
-화면에 나오는 글은 모두 영문입니다.
-
-- 왼쪽 위: 제작 의도와 판단 과정
-- 왼쪽 아래: 이 맥의 실제 CPU, 메모리, 스왑, 부하, 네트워크 (1초마다 갱신)
-- 오른쪽: 코드 작성, 테스트 실패와 수정, 빌드 로그
-
+CPU, 메모리, 네트워크는 이 맥의 실제 값입니다. 화면에 나오는 글은 모두 영문입니다.
 코드는 미리 준비한 주제 12개와 기술 구성 3개를 조합해 보여주는 연출입니다.
 실제로 파일을 만들거나 프로그램을 실행하지 않으며, 인터넷도 쓰지 않습니다.
 
@@ -41,6 +33,13 @@ xcode-select --install
 
 시스템 설정의 화면보호기 목록에서 **AutoCoder** 를 선택하면 끝입니다.
 
+### 화면 방식과 속도 바꾸기
+
+시스템 설정에서 AutoCoder 를 선택한 뒤 **옵션** 버튼을 누릅니다.
+
+- **화면 방식**: 여섯 가지 중 하나, 또는 2분마다 모두 번갈아 보기
+- **올라가는 속도**: 0.3배에서 4배까지
+
 | 명령 | 하는 일 |
 |---|---|
 | `./install.sh preview` | 설치하지 않고 창으로 미리 보기 |
@@ -50,8 +49,8 @@ xcode-select --install
 
 | 바꿀 것 | 위치 |
 |---|---|
-| 속도 | `Sources/AutoCoderCore/Director.swift` 의 `codeRate`, `thoughtRate` |
-| 색 | `Sources/Mac/AutoCoderView.swift` 의 `palette` |
+| 각 화면의 모양과 색 | `Sources/AutoCoderCore/Scenes/` |
+| 번갈아 보는 간격 | `Sources/AutoCoderCore/Settings.swift` 의 `rotation` |
 | 주제 | `Sources/AutoCoderCore/Projects.swift` 의 `Domain.all` |
 | 코드 내용 | `Sources/AutoCoderCore/Stacks.swift` |
 
