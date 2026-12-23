@@ -176,7 +176,7 @@ final class CoreTests: XCTestCase {
 
     /// 중앙 코드는 프로젝트가 바뀌어도 비워지지 않고 이어서 올라간다.
     func testCodeFeedNeverRestarts() {
-        let feed = CodeFeed(rate: 170, prefill: 34)
+        let feed = CodeFeed(linesPerSecond: 4, prefill: 34)
         var files: Set<String> = []
         var last = feed.pane.rows.last!.id
         for second in 0..<900 {
@@ -190,6 +190,18 @@ final class CoreTests: XCTestCase {
             last = id
         }
         XCTAssertGreaterThan(files.count, 20)
+    }
+
+    /// 매 화면마다 똑같은 거리만큼 올라가야 끊겨 보이지 않는다.
+    func testCodeFeedScrollsEvenly() {
+        let feed = CodeFeed(linesPerSecond: 4, prefill: 34)
+        var last = feed.scrolled
+        for _ in 0..<9000 {
+            feed.advance(1.0 / 30)
+            XCTAssertEqual(feed.scrolled - last, 4.0 / 30, accuracy: 1e-6)
+            XCTAssertTrue((0...1).contains(feed.offset))
+            last = feed.scrolled
+        }
     }
 
     func testSpeedChangesHowFastCodeRises() {

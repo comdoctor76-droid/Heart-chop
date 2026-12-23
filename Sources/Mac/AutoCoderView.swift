@@ -42,7 +42,6 @@ final class AutoCoderView: ScreenSaverView {
         // 프로세스가 남는 경우가 있다. 뒤에서 CPU 를 쓰지 않도록 직접 쉰다.
         let center = DistributedNotificationCenter.default()
         center.addObserver(self, selector: #selector(sleepNow), name: .init("com.apple.screensaver.willstop"), object: nil)
-        center.addObserver(self, selector: #selector(wakeUp), name: .init("com.apple.screensaver.didstart"), object: nil)
     }
 
     deinit { DistributedNotificationCenter.default().removeObserver(self) }
@@ -51,7 +50,6 @@ final class AutoCoderView: ScreenSaverView {
         asleep = !isPreview
         needsPick = asleep
     }
-    @objc private func wakeUp() { asleep = false }
 
     override func startAnimation() {
         asleep = false
@@ -132,8 +130,9 @@ final class AutoCoderView: ScreenSaverView {
         if sinceSample >= 1 {
             sinceSample = 0
             meters.receive(monitor.sample())
-            // 다른 프로세스(시스템 설정)에서 바꾼 값도 따라간다.
-            reload()
+            // 시스템 설정의 작은 미리보기만 따라간다. 화면보호기는 켤 때 읽으면 충분하고,
+            // 도는 중에 저장소를 읽으면 멈칫할 수 있다.
+            if isPreview { reload() }
         }
     }
 

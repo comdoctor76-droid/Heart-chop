@@ -13,11 +13,11 @@ final class RainScene: Scene {
         Layer(size: 18, column: 19, alpha: 0.8, speed: 170, seed: 2, skip: 0, behindCode: true),
         Layer(size: 27, column: 36, alpha: 1, speed: 290, seed: 3, skip: 0.55, behindCode: true),
     ]
-    /// 코드가 써지는 속도(초당 글자 수).
-    private static let rate = 170.0
+    /// 코드가 올라가는 속도(초당 줄 수).
+    private static let speed = 4.0
     private static let size = 18.0, lineHeight = 26.0
 
-    private let feed = CodeFeed(rate: RainScene.rate, prefill: 34)
+    private let feed = CodeFeed(linesPerSecond: RainScene.speed, prefill: 34)
     private var t = 6.0
     private var pool: [Character] = [" "]
 
@@ -67,7 +67,7 @@ final class RainScene: Scene {
         let lh = Self.lineHeight, size = Self.size
         c.clip(x, y, w, h) {
             for (i, row) in feed.pane.rows.reversed().enumerated() {
-                let base = y + h - 8 + feed.pane.lag * lh - Double(i) * lh
+                let base = y + h - 8 - lh + feed.offset * lh - Double(i) * lh
                 if base < y - 4 { break }
                 // 맨 위 몇 줄은 서서히 사라진다.
                 let fade = Motion.clamp((base - y) / (lh * 6))

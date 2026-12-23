@@ -5,7 +5,7 @@ final class LineScene: Scene {
     private static let dark = Ink(0x14213A), accent = Ink(0xC8321E), gray = Ink(0x5A6B7F)
     private static let size = 17.0, lineHeight = 25.0
 
-    private let feed = CodeFeed(rate: 120, prefill: 30)
+    private let feed = CodeFeed(linesPerSecond: 3, prefill: 30)
     private var thought = ""
     private var sinceThought = 0.0
 
@@ -34,7 +34,7 @@ final class LineScene: Scene {
         let top = 130.0, height = H - top - 190
         c.clip(100, top, W - 200, height) {
             for (i, row) in feed.pane.rows.reversed().enumerated() {
-                let base = top + height - 8 + feed.pane.lag * lh - Double(i) * lh
+                let base = top + height - 8 - lh + feed.offset * lh - Double(i) * lh
                 if base < top - 4 { break }
                 let fade = Motion.clamp((base - top) / (lh * 4))
                 let end = c.line(row.line, 100, base, size) { Self.ink($0).faded(fade) }

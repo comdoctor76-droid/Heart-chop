@@ -32,7 +32,7 @@ final class WorkBox {
     func next() -> Work { source.nextWork(using: &rng) }
 }
 
-/// 코드가 한 글자씩 써지며 끝없이 올라가는 흐름. 프로젝트가 바뀌어도 화면을 비우지 않고 이어 붙인다.
+/// 코드가 써지며 일정한 속도로 끝없이 올라가는 흐름. 프로젝트가 바뀌어도 화면을 비우지 않고 이어 붙인다.
 final class CodeFeed {
     struct Source {
         let file: Work.File
@@ -44,19 +44,24 @@ final class CodeFeed {
     private(set) var source: Source?
 
     private let box = WorkBox()
-    private let rate: Double
+    private let linesPerSecond: Double
     private var waiting: [(Line, Source)] = []
     private var current: Line = []
-    private var typed = 0.0
+    private var progress = 0.0
+    private var finished = 0
 
-    /// rate 는 초당 글자 수, prefill 은 처음부터 화면에 채워 둘 줄 수.
-    init(rate: Double, prefill: Int) {
-        self.rate = rate
+    /// 지금까지 올라간 거리(줄 단위). 시간에 정확히 비례해 늘어난다.
+    var scrolled: Double { Double(finished) + progress }
+    /// 화면에서 맨 아래 줄이 아직 덜 올라간 거리(줄 단위).
+    var offset: Double { 1 - progress }
+
+    /// prefill 은 처음부터 화면에 채워 둘 줄 수.
+    init(linesPerSecond: Double, prefill: Int) {
+        self.linesPerSecond = linesPerSecond
         for _ in 0..<prefill {
             take()
             pane.append(current)
         }
-        pane.settle(10)
         take()
         pane.append([])
     }
@@ -78,17 +83,16 @@ final class CodeFeed {
     }
 
     func advance(_ dt: Double) {
-        typed += dt * rate
-        while true {
-            // 빈 줄도 잠깐은 머문다.
-            let cost = Double(max(8, current.reduce(0) { $0 + $1.text.count }))
-            if typed < cost { break }
-            typed -= cost
+        // 줄 길이와 상관없이 한 줄에 같은 시간을 쓴다. 그래야 멈칫거리지 않는다.
+        progress += dt * linesPerSecond
+        while progress >= 1 {
+            progress -= 1
+            finished += 1
             pane.replaceLast(current)
             take()
             pane.append([])
         }
-        pane.replaceLast(Text.prefix(current, Int(typed)))
-        pane.settle(dt)
+        let length = current.reduce(0) { $0 + $1.text.count }
+        pane.replaceLast(Text.prefix(current, Int((Double(length) * progress * 1.25).rounded(.up))))
     }
 }
