@@ -127,6 +127,8 @@ final class MacCanvas: Canvas {
                 ])
                 context.textPosition = place
                 CTLineDraw(CTLineCreateWithAttributedString(text), context)
+                // CTLineDraw 가 남긴 글자 위치를 지운다. 남으면 이후의 글자가 모두 그만큼 밀린다.
+                context.textMatrix = .identity
                 context.setFillColor(fill)
             }
         }

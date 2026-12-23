@@ -12,6 +12,11 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift test
       - run: ./install.sh build
+      - name: 글자 위치 확인
+        run: |
+          mkdir -p build/check
+          swiftc -swift-version 5 Sources/AutoCoderCore/*.swift Sources/AutoCoderCore/Scenes/*.swift Sources/Mac/MacCanvas.swift Tests/CanvasCheck/main.swift -o build/canvas-check
+          build/canvas-check
       - name: 번들 로드 확인
         run: |
           swiftc Tests/load-saver.swift -o build/load-saver
@@ -35,3 +40,13 @@ jobs:
         with:
           name: screens
           path: build/*.png
+      - name: 임시 확인
+        run: |
+          awk '/CTLineDraw 가 남긴/{getline; next} {print}' Sources/Mac/MacCanvas.swift > build/check/MacCanvas.swift
+          swiftc -swift-version 5 Sources/AutoCoderCore/*.swift Sources/AutoCoderCore/Scenes/*.swift build/check/MacCanvas.swift Tests/CanvasCheck/main.swift -o build/check/broken
+          if build/check/broken; then echo "BROKEN-CHECK: passed (unexpected)"; else echo "BROKEN-CHECK: failed as expected"; fi
+          for f in rain line classic; do
+            build/AutoCoderPreview --snapshot build/$f.png 21 1440 900 $f 1
+            sips -s format jpeg -s formatOptions 65 build/$f.png --out build/$f.jpg >/dev/null
+            base64 -i build/$f.jpg | tr -d '\n' | fold -w 4000 | sed "s/^/IMG-$f:/"; echo
+          done
