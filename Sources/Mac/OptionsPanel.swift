@@ -22,8 +22,8 @@ final class OptionsPanel: NSObject {
             menu.lastItem?.representedObject = kind.rawValue
         }
         menu.menu?.addItem(.separator())
-        menu.addItem(withTitle: "모두 번갈아 보기 (2분마다)")
-        menu.lastItem?.representedObject = "all"
+        menu.addItem(withTitle: "랜덤 (켤 때마다 하나씩)")
+        menu.lastItem?.representedObject = "random"
         menu.target = self
         menu.action = #selector(changed)
 

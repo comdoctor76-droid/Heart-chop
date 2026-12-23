@@ -77,6 +77,7 @@ final class Director {
     /// 코드 타이핑 속도(초당 글자 수). 키우면 더 빠르게 쏟아진다.
     static let codeRate = 230.0
     static let thoughtRate = 70.0
+    static let traceRate = 90.0
 
     let left = Pane()
     let right = Pane()
@@ -95,6 +96,11 @@ final class Director {
 
     private var thoughtQueue: [Line] = []
     private var thoughtTypist: Typist?
+    /// 지금 쓰는 왼쪽 줄이 진짜 생각이 아니라 작업 기록이면 true.
+    private var typingTrace = false
+    /// 오른쪽 작업에서 뽑은 기록. 생각이 없는 동안 왼쪽을 채운다.
+    private var traces: [String] = []
+    private var idleCount = 0
 
     private var rng: RandomNumberGenerator
     private var projects: ProjectSource
@@ -104,7 +110,7 @@ final class Director {
         projects = ProjectSource()
     }
 
-    var isThinking: Bool { thoughtTypist != nil || !thoughtQueue.isEmpty }
+    var isThinking: Bool { (thoughtTypist != nil && !typingTrace) || !thoughtQueue.isEmpty }
 
     func advance(_ dt: Double) {
         advanceThoughts(dt)
@@ -130,14 +136,50 @@ final class Director {
         var budget = dt
         while budget > 0 {
             if thoughtTypist == nil {
-                guard !thoughtQueue.isEmpty else { return }
-                thoughtTypist = Typist(line: thoughtQueue.removeFirst(), rate: Self.thoughtRate, skipIndent: true)
+                typingTrace = thoughtQueue.isEmpty
+                let line = typingTrace ? nextTrace() : thoughtQueue.removeFirst()
+                thoughtTypist = Typist(line: line, rate: typingTrace ? Self.traceRate : Self.thoughtRate, skipIndent: true)
                 left.append([])
             }
             budget = thoughtTypist!.advance(budget)
             left.replaceLast(thoughtTypist!.visible)
             if thoughtTypist!.done { thoughtTypist = nil }
         }
+    }
+
+    private func nextTrace() -> Line {
+        let text: String
+        if traces.isEmpty {
+            let phrases = ["reviewing " + (activity.isEmpty ? "the plan" : activity), "checking edge cases",
+                           "tracing the data flow", "comparing with the rules", "reading it once more",
+                           "progress \(Int(progress * 100))%", "looking for duplicates", "naming things clearly"]
+            text = phrases[idleCount % phrases.count]
+            idleCount += 1
+        } else {
+            text = traces.removeFirst()
+        }
+        return [Span(text: "  · ", style: .dim), Span(text: String(text.prefix(max(8, leftColumns - 4))), style: .comment)]
+    }
+
+    private func trace(_ text: String) {
+        traces.append(text)
+        // 지금 일어나는 일에서 멀어지지 않도록 오래된 것은 버린다.
+        if traces.count > 4 { traces.removeFirst() }
+    }
+
+    private func traceCode(_ source: String, line: Int) {
+        let code = source.trimmingCharacters(in: .whitespaces)
+        guard code.count > 3 else { return }
+        func starts(_ words: [String]) -> Bool { words.contains { code.hasPrefix($0) } }
+        let label: String
+        if starts(["import ", "from "]) { label = "import " }
+        else if starts(["def ", "async def ", "func ", "export function", "function "]) { label = "define " }
+        else if starts(["class ", "type ", "export class", "export interface", "CREATE "]) { label = "model  " }
+        else if starts(["if ", "case "]) { label = "check  " }
+        else if starts(["return"]) { label = "result " }
+        else if starts(["assert", "expect", "require."]) { label = "verify " }
+        else { label = "line \(line) " }
+        trace(label + " " + code)
     }
 
     // MARK: 오른쪽: 작업
@@ -194,6 +236,7 @@ final class Director {
             say(text)
         case .file(let path):
             activity = path
+            trace("open    " + path)
             lineNumber = 1
             right.append([])
             right.append([Span(text: "━━ " + path + " ", style: .heading),
@@ -201,6 +244,7 @@ final class Director {
             wait = 0.25
         case .code(let source):
             let gutter = String(repeating: " ", count: max(0, 4 - String(lineNumber).count)) + "\(lineNumber)  "
+            traceCode(source, line: lineNumber)
             lineNumber += 1
             type([Span(text: gutter, style: .dim)] + Highlighter.highlight(source),
                  rate: Self.codeRate * Double.random(in: 0.6...1.9, using: &rng))
@@ -211,10 +255,12 @@ final class Director {
             wait = 0.15
         case .command(let command):
             activity = "$ " + command
+            trace("run     " + command)
             right.append([])
             type([Span(text: "$ ", style: .dim), Span(text: command, style: .bright)], rate: 45)
             wait = 0.4
         case .output(let text, let style):
+            trace("log     " + text.trimmingCharacters(in: .whitespaces))
             right.append([Span(text: text, style: style)])
             wait = Double.random(in: 0.01...0.09, using: &rng)
         case .pause(let seconds):

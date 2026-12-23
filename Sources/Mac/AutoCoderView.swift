@@ -12,6 +12,8 @@ final class AutoCoderView: ScreenSaverView {
     private var followsStore = true
     private var kind = SceneKind.classic
     private var scene: Scene = ClassicScene()
+    /// 다음에 켜질 때 무작위 화면을 새로 고른다.
+    private var needsPick = false
 
     private var lastFrame: TimeInterval?
     private var sinceSample = 0.0
@@ -45,7 +47,10 @@ final class AutoCoderView: ScreenSaverView {
 
     deinit { DistributedNotificationCenter.default().removeObserver(self) }
 
-    @objc private func sleepNow() { asleep = !isPreview }
+    @objc private func sleepNow() {
+        asleep = !isPreview
+        needsPick = asleep
+    }
     @objc private func wakeUp() { asleep = false }
 
     override func startAnimation() {
@@ -53,6 +58,11 @@ final class AutoCoderView: ScreenSaverView {
         lastFrame = nil
         reload()
         super.startAnimation()
+    }
+
+    override func stopAnimation() {
+        needsPick = true
+        super.stopAnimation()
     }
 
     override var isOpaque: Bool { true }
@@ -79,10 +89,19 @@ final class AutoCoderView: ScreenSaverView {
     }
 
     private func apply(_ new: Settings) {
-        if new.scene != settings.scene { clock = 0 }
+        let changed = new.scene != settings.scene
         settings = new
-        switchScene(to: new.kind(at: clock))
+        // 속도만 바뀌었을 때는 지금 화면을 그대로 둔다.
+        if changed { choose() }
         needsDisplay = true
+    }
+
+    private func choose() {
+        needsPick = false
+        guard settings.scene == nil else { return switchScene(to: settings.pick(avoiding: nil)) }
+        let next = settings.pick(avoiding: SettingsStore.lastRandom())
+        SettingsStore.saveLastRandom(next)
+        switchScene(to: next)
     }
 
     private func switchScene(to next: SceneKind) {
@@ -104,8 +123,8 @@ final class AutoCoderView: ScreenSaverView {
     }
 
     func advance(_ dt: Double) {
+        if needsPick { choose() }
         clock += dt
-        switchScene(to: settings.kind(at: clock))
         // 속도는 화면의 움직임에만 적용하고, 시스템 정보는 실제 시간을 따른다.
         scene.advance(dt * settings.speed)
         meters.settle(dt)

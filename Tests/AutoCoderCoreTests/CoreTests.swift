@@ -127,8 +127,18 @@ final class CoreTests: XCTestCase {
             let saved = Settings(scene: scene, speed: 2)
             XCTAssertEqual(Settings(storedScene: saved.storedScene, storedSpeed: saved.speed), saved)
         }
-        let all = Settings(scene: nil)
-        XCTAssertEqual(Set((0..<6).map { all.kind(at: Double($0) * Settings.rotation + 1) }).count, SceneKind.allCases.count)
+        XCTAssertNil(Settings(storedScene: "all", storedSpeed: 1).scene)
+        let random = Settings(scene: nil)
+        var last = SceneKind.classic
+        var seen: Set<SceneKind> = []
+        for _ in 0..<300 {
+            let next = random.pick(avoiding: last)
+            XCTAssertNotEqual(next, last)
+            seen.insert(next)
+            last = next
+        }
+        XCTAssertEqual(seen.count, SceneKind.allCases.count)
+        XCTAssertEqual(Settings(scene: .city).pick(avoiding: .city), .city)
     }
 
     /// 모든 화면을 여러 비율과 속도로 오래 돌려도 멀쩡해야 한다.
@@ -148,6 +158,19 @@ final class CoreTests: XCTestCase {
                 XCTAssertEqual(canvas.opacity, 1)
                 XCTAssertNil(canvas.problem, "\(kind) \(width)")
             }
+        }
+    }
+
+    /// 왼쪽은 어느 1초를 잘라도 새 글이 올라와야 한다.
+    func testLeftPaneNeverPauses() {
+        let director = Director(rng: Seeded(state: 9))
+        director.leftColumns = 50
+        var last = -1
+        for second in 0..<600 {
+            for _ in 0..<30 { director.advance(1.0 / 30) }
+            let id = director.left.rows.last?.id ?? -1
+            XCTAssertGreaterThan(id, last, "\(second)초에 멈춤")
+            last = id
         }
     }
 

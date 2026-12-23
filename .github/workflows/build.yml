@@ -16,6 +16,15 @@ jobs:
         run: |
           swiftc Tests/load-saver.swift -o build/load-saver
           build/load-saver build/AutoCoder.saver
+      - name: 자동 업데이트 등록과 해제
+        run: |
+          ./install.sh auto
+          plutil -lint "$HOME/Library/LaunchAgents/local.autocoder.update.plist"
+          launchctl print "gui/$(id -u)/local.autocoder.update" | grep -E 'state|run interval'
+          sleep 5
+          cat "$HOME/Library/Logs/AutoCoder.log" || true
+          ./install.sh auto-off
+          test ! -e "$HOME/Library/LaunchAgents/local.autocoder.update.plist"
       - name: 화면 저장
         run: |
           for scene in classic rain blueprint city crt line; do

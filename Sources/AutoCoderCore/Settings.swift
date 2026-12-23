@@ -29,10 +29,8 @@ enum SceneKind: String, CaseIterable {
 
 struct Settings: Equatable {
     static let speeds = 0.25...4.0
-    /// 번갈아 보기에서 한 화면이 머무는 시간(초).
-    static let rotation = 120.0
 
-    /// nil 이면 모든 화면을 번갈아 보여준다.
+    /// nil 이면 켤 때마다 하나를 무작위로 고른다.
     var scene: SceneKind? = .classic
     var speed = 1.0
 
@@ -43,14 +41,15 @@ struct Settings: Equatable {
 
     // 저장 형식. 알 수 없는 값이 들어 있으면 기본값으로 돌아간다.
     init(storedScene: String?, storedSpeed: Double?) {
-        self.init(scene: storedScene == "all" ? nil : storedScene.flatMap(SceneKind.init) ?? .classic,
+        // "all" 은 예전의 번갈아 보기 설정
+        self.init(scene: storedScene == "random" || storedScene == "all" ? nil : storedScene.flatMap(SceneKind.init) ?? .classic,
                   speed: storedSpeed ?? 1)
     }
 
-    var storedScene: String { scene?.rawValue ?? "all" }
+    var storedScene: String { scene?.rawValue ?? "random" }
 
-    func kind(at elapsed: Double) -> SceneKind {
-        let all = SceneKind.allCases
-        return scene ?? all[Int(elapsed / Self.rotation) % all.count]
+    /// 이번에 보여줄 화면. 무작위일 때는 직전 화면을 피한다.
+    func pick(avoiding previous: SceneKind?) -> SceneKind {
+        scene ?? SceneKind.allCases.filter { $0 != previous }.randomElement()!
     }
 }

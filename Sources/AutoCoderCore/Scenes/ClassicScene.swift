@@ -16,7 +16,7 @@ final class ClassicScene: Scene {
         director.leftColumns = max(12, Int(leftWidth / cw))
 
         c.rect(0, 0, W, H, Ink(back))
-        pane(director.left, c, pad, header + lh * 0.5, leftWidth, H - header - system - lh, director.isThinking, clock)
+        pane(director.left, c, pad, header + lh * 0.5, leftWidth, H - header - system - lh, true, clock)
         pane(director.right, c, workX, header + lh * 0.6, workWidth, H - header - lh * 1.2, true, clock)
         c.rect(split, 0, 1, H, Ink(0x23723D, 0.45))
         c.rect(0, H - system, split, 1, Ink(0x23723D, 0.45))
