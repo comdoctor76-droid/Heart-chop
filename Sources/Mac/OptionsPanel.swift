@@ -44,7 +44,11 @@ final class OptionsPanel: NSObject {
                                            NSTextField(labelWithString: "빠르게"), speedLabel])
         let spacer = NSView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let buttons = NSStackView(views: [spacer, cancel, save])
+        // 지금 설치된 것이 어느 버전인지 확인할 수 있게 한다.
+        let commit = Bundle(for: OptionsPanel.self).object(forInfoDictionaryKey: "AutoCoderCommit") as? String
+        let version = NSTextField(labelWithString: "버전 " + (commit ?? "개발 빌드"))
+        version.textColor = .secondaryLabelColor
+        let buttons = NSStackView(views: [version, spacer, cancel, save])
         let stack = NSStackView(views: [preview, sceneRow, speedRow, buttons])
         stack.orientation = .vertical
         stack.alignment = .leading

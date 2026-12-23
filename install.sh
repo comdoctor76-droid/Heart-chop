@@ -91,6 +91,8 @@ echo "화면보호기 빌드 중..."
 rm -rf "$bundle"
 mkdir -p "$bundle/Contents/MacOS"
 cp Info.plist "$bundle/Contents/Info.plist"
+commit="$(git log -1 --format='%h (%cd)' --date=format:'%m-%d %H:%M' 2>/dev/null || echo unknown)"
+/usr/libexec/PlistBuddy -c "Add :AutoCoderCommit string $commit" "$bundle/Contents/Info.plist"
 xcrun swiftc "${swift_flags[@]}" -module-name AutoCoder -parse-as-library \
     -emit-library -Xlinker -bundle "${sources[@]}" -o "$bundle/Contents/MacOS/AutoCoder"
 codesign --force --sign - "$bundle"

@@ -174,6 +174,24 @@ final class CoreTests: XCTestCase {
         }
     }
 
+    /// 중앙 코드는 프로젝트가 바뀌어도 비워지지 않고 이어서 올라간다.
+    func testCodeFeedNeverRestarts() {
+        let feed = CodeFeed(rate: 170, prefill: 34)
+        var files: Set<String> = []
+        var last = feed.pane.rows.last!.id
+        for second in 0..<900 {
+            for _ in 0..<30 {
+                feed.advance(1.0 / 30)
+                files.insert(feed.source!.file.path)
+                XCTAssertGreaterThanOrEqual(feed.pane.rows.count, 34)
+            }
+            let id = feed.pane.rows.last!.id
+            XCTAssertGreaterThan(id, last, "\(second)초에 멈춤")
+            last = id
+        }
+        XCTAssertGreaterThan(files.count, 20)
+    }
+
     func testSpeedChangesHowFastCodeRises() {
         func rows(_ speed: Double) -> Int {
             let d = Director(rng: Seeded(state: 5))

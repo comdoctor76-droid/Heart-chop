@@ -11,7 +11,7 @@ enum SceneKind: String, CaseIterable {
         case .blueprint: return "설계도"
         case .city: return "코드 도시"
         case .crt: return "앰버 CRT"
-        case .line: return "한 줄"
+        case .line: return "밝은 편집기"
         }
     }
 

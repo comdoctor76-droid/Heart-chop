@@ -17,58 +17,18 @@ final class RainScene: Scene {
     private static let rate = 170.0
     private static let size = 18.0, lineHeight = 26.0
 
-    private let box = WorkBox()
-    private let code = Pane()
-    private var waiting: [Line] = []
-    private var current: Line = []
-    private var typed = 0.0
+    private let feed = CodeFeed(rate: RainScene.rate, prefill: 34)
     private var t = 6.0
     private var pool: [Character] = [" "]
 
-    init() {
-        // 처음부터 화면이 차 있도록 먼저 채운다.
-        for _ in 0..<34 {
-            code.append(next())
-        }
-        code.settle(10)
-        current = next()
-        code.append([])
-    }
-
-    private func next() -> Line {
-        if waiting.isEmpty {
-            let work = box.next()
-            if pool.count < 100 {
-                pool = Array(work.files.flatMap(\.lines).map { $0.split(separator: " ").joined(separator: " ") }
-                    .filter { !$0.isEmpty }.joined(separator: "  "))
-            }
-            for file in work.files {
-                waiting.append([])
-                waiting.append([Span(text: "━━ " + file.path + " " + String(repeating: "━", count: 24), style: .heading)])
-                for (i, raw) in file.lines.enumerated() {
-                    let number = String(i + 1)
-                    let gutter = String(repeating: " ", count: max(0, 4 - number.count)) + number + "  "
-                    waiting.append([Span(text: gutter, style: .dim)] + Highlighter.highlight(raw))
-                }
-            }
-        }
-        return waiting.removeFirst()
-    }
-
     func advance(_ dt: Double) {
         t += dt
-        typed += dt * Self.rate
-        while true {
-            // 빈 줄도 잠깐은 머문다.
-            let cost = Double(max(8, current.reduce(0) { $0 + $1.text.count }))
-            if typed < cost { break }
-            typed -= cost
-            code.replaceLast(current)
-            current = next()
-            code.append([])
+        feed.advance(dt)
+        // 비에 섞을 글자는 처음 나온 코드에서 모은다.
+        if pool.count < 100 {
+            pool = Array(feed.pane.rows.map { $0.line.dropFirst().map(\.text).joined() }
+                .joined(separator: " ").split(separator: " ").joined(separator: " "))
         }
-        code.replaceLast(Text.prefix(current, Int(typed)))
-        code.settle(dt)
     }
 
     private func letter(_ n: Double) -> Character { pool[Int(Motion.hash(n) * Double(pool.count)) % pool.count] }
@@ -106,8 +66,8 @@ final class RainScene: Scene {
     private func scroll(_ c: Canvas, _ x: Double, _ y: Double, _ w: Double, _ h: Double, _ clock: Double) {
         let lh = Self.lineHeight, size = Self.size
         c.clip(x, y, w, h) {
-            for (i, row) in code.rows.reversed().enumerated() {
-                let base = y + h - 8 + code.lag * lh - Double(i) * lh
+            for (i, row) in feed.pane.rows.reversed().enumerated() {
+                let base = y + h - 8 + feed.pane.lag * lh - Double(i) * lh
                 if base < y - 4 { break }
                 // 맨 위 몇 줄은 서서히 사라진다.
                 let fade = Motion.clamp((base - y) / (lh * 6))
