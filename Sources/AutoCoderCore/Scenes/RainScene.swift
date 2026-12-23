@@ -140,7 +140,8 @@ final class RainScene: Scene {
                 let y = head + Double(i) * lh
                 if y < -10 { continue }
                 if y > H + 20 { break }
-                if covered, !l.behindCode, y > top + 60, y < bottom - 60 { continue }
+                // 코드 뒤는 어차피 흐리므로 글자를 덜 그려 가볍게 한다.
+                if covered, !l.behindCode || column % 2 == 1, y > top + 60, y < bottom - 60 { continue }
                 var ch = pool[(base + i) % pool.count]
                 if Motion.hash(Double(i) * 13 + k + (t * 6 + k).rounded(.down) * 0.37) > 0.965 { ch = letter(Double(i) + t.rounded(.down)) }
                 if ch == " " { continue }
